@@ -1,0 +1,1110 @@
+{
+  "_comentario_mecanismo": {
+    "visao_geral": "Experiência web de montagem textual onde o utilizador constrói um texto corrido passo a passo a partir de 25 citações sobre a evolução da degradação da imagem ao longo do tempo.",
+    "fluxo_interacao": [
+      "1. Estado inicial: O sistema seleciona uma citação inicial aleatória (ex: E01 a E25) e apresenta-a como o início do texto corrido.",
+      "2. Escolha do operador: O utilizador escolhe uma de três ações para a próxima citação: 'complementar', 'contraditorio' ou 'deslocar'.",
+      "3. Seleção da próxima citação: A partir do campo 'relacoes' do objeto da citação atual, o sistema filtra os IDs disponíveis para o operador escolhido, excluindo IDs já visitados (anti-repetição imediata ou de sessão) e escolhe o próximo ID (aleatoriamente entre os elegíveis ou por peso).",
+      "4. Acumulação: O texto da nova citação é concatenado ao texto corrido visível no ecrã, e a nova citação torna-se o nó ativo para o passo seguinte.",
+      "5. Tratamento de esgotamento: Caso todos os destinos de um operador já tenham sido usados na sessão atual, o sistema pode permitir repetir os menos recentes ou reabrir o conjunto completo."
+    ],
+    "criterios_relacao": {
+      "complementar": "Partilha 1 a 2 conceitos-chave e alinha ou expande a mesma posição/fase no arco da degradação da imagem.",
+      "contraditorio": "Partilha pelo menos 1 conceito-chave (mesmo campo de problema), mas tensiona ou inverte a tese (ex: perda/desgaste vs. ganho de velocidade, alcance ou força operacional).",
+      "deslocar": "Zero conceitos-chave em comum (interseção vazia), criando um corte lateral de tema ou registo."
+    },
+    "nota_formato": "Como o formato JSON padrão não suporta comentários nativos (// ou /* */) sem quebrar o JSON.parse(), esta documentação está incluída na chave '_comentario_mecanismo' na raiz do ficheiro."
+  },
+  "taxonomia": {
+    "conceitos": {
+      "human-sight": "O ver humano, a escolha, a presença ou a relação consciente com o visível.",
+      "representation": "Aparência, registo, semelhança, mapa ou leitura semiótica.",
+      "degradation-loss": "Desgaste, perda de substância/unicidade, ruído, detrito ou deterioração.",
+      "gain-efficacy": "Ganho de velocidade, alcance, força operacional, ativação ou eficácia.",
+      "temporal-shift": "Passagem do tempo, cronologia, mutação de época/estado ou ciclo contínuo.",
+      "material-reality": "Matéria, corpo, espaço físico, território, energia ou ambiente.",
+      "circulation-flow": "Circulação, cópia, distribuição, feed ou fluxo contínuo.",
+      "remix-mutation": "Reedição, compressão, reconfiguração, tradução ou slop sintético.",
+      "machine-agency": "Visão maquinal, sistemas autónomos, gatilhos neurais ou perda de controlo humano."
+    },
+    "teses": {
+      "T1": "O olhar e a relação humana situam a imagem ou o sentido.",
+      "CT1": "As imagens operam para máquinas ou ativam efeitos sem depender do olhar/controlo humano.",
+      "T2": "A imagem funciona como representação, registo ou mapa do mundo/real.",
+      "CT2": "A imagem deixa de representar/corresponder e atua, substitui ou afoga o real/território.",
+      "T3": "O tempo, a circulação e a mutação degradam, esvaziam ou corrompem a imagem.",
+      "CT3": "A mesma circulação, mutação ou fase gera velocidade, alcance, acesso ou potência operacional.",
+      "T4": "O fluxo, a rede ou o sistema técnico absorvem ou impõem-se como ambiente contínuo.",
+      "CT4": "Há perda de autoria, saturação, desgaste material/energético ou separação do humano."
+    }
+  },
+  "citacoes": [
+    {
+      "id": "E01",
+      "autor": "John Berger",
+      "obra": "Ways of Seeing, capítulo 1.",
+      "texto": "The relation between what we see and what we know is never settled. Each evening we see the sun set. We know that the earth is turning away from it. Yet the knowledge, the explanation, never quite fits the sight.",
+      "conceitos": [
+        "human-sight",
+        "representation",
+        "temporal-shift"
+      ],
+      "posicoes": [
+        "T1",
+        "T2"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E03"
+        ],
+        "contraditorio": [
+          "E06",
+          "E17",
+          "E20"
+        ],
+        "deslocar": [
+          "E04",
+          "E05",
+          "E07",
+          "E08",
+          "E09",
+          "E13",
+          "E14",
+          "E15",
+          "E16",
+          "E18",
+          "E19",
+          "E24"
+        ]
+      }
+    },
+    {
+      "id": "E02",
+      "autor": "John Berger",
+      "obra": "Ways of Seeing, capítulo 1.",
+      "texto": "We only see what we look at. To look is an act of choice. As a result of this act, what we see is brought within our reach - though not necessarily within arm's reach. To touch something is to situate oneself in relation to it. We never look at just one thing.",
+      "conceitos": [
+        "human-sight",
+        "material-reality"
+      ],
+      "posicoes": [
+        "T1"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E12"
+        ],
+        "contraditorio": [
+          "E21",
+          "E24"
+        ],
+        "deslocar": [
+          "E04",
+          "E05",
+          "E06",
+          "E09",
+          "E10",
+          "E13",
+          "E14",
+          "E15",
+          "E17",
+          "E18",
+          "E20",
+          "E22",
+          "E23",
+          "E25"
+        ]
+      }
+    },
+    {
+      "id": "E03",
+      "autor": "John Berger",
+      "obra": "Ways of Seeing, capítulo 1.",
+      "texto": "An image is a sight which has been recreated or reproduced. It is an appearance, or a set of appearances, which has been detached from the place and time in which it first made its appearance and preserved - for a few moments or a few centuries. Every image embodies a way of seeing.",
+      "conceitos": [
+        "human-sight",
+        "representation",
+        "temporal-shift"
+      ],
+      "posicoes": [
+        "T1",
+        "T2"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E01"
+        ],
+        "contraditorio": [
+          "E06",
+          "E17",
+          "E20"
+        ],
+        "deslocar": [
+          "E04",
+          "E05",
+          "E07",
+          "E08",
+          "E09",
+          "E13",
+          "E14",
+          "E15",
+          "E16",
+          "E18",
+          "E19",
+          "E24"
+        ]
+      }
+    },
+    {
+      "id": "E04",
+      "autor": "Hito Steyerl",
+      "obra": "Too Much World: Is the Internet Dead?",
+      "texto": "But by becoming real, most images are substantially altered. They get translated, twisted, bruised, and reconfigured. They change their outlook, entourage, and spin. A nail paint clip turns into an Instagram riot. An upload comes down as shitstorm. An animated GIF materializes as a pop-up airport transit gate.",
+      "conceitos": [
+        "degradation-loss",
+        "remix-mutation",
+        "material-reality"
+      ],
+      "posicoes": [
+        "CT2",
+        "T3"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E05",
+          "E14",
+          "E16",
+          "E18",
+          "E19"
+        ],
+        "contraditorio": [
+          "E06",
+          "E07"
+        ],
+        "deslocar": [
+          "E01",
+          "E02",
+          "E03",
+          "E09",
+          "E10",
+          "E11",
+          "E20",
+          "E22",
+          "E23",
+          "E24",
+          "E25"
+        ]
+      }
+    },
+    {
+      "id": "E05",
+      "autor": "Hito Steyerl",
+      "obra": "Too Much World: Is the Internet Dead?",
+      "texto": "By walking off-screen, images are twisted, dilapidated, incorporated, and reshuffled. They miss their targets, misunderstand their purpose, get shapes and colors wrong. They walk through, fall off, and fade back into screens.",
+      "conceitos": [
+        "degradation-loss",
+        "remix-mutation",
+        "circulation-flow"
+      ],
+      "posicoes": [
+        "CT2",
+        "T3"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E04",
+          "E13",
+          "E14",
+          "E16",
+          "E18"
+        ],
+        "contraditorio": [
+          "E07",
+          "E10",
+          "E11",
+          "E15"
+        ],
+        "deslocar": [
+          "E01",
+          "E02",
+          "E03",
+          "E09",
+          "E17",
+          "E19",
+          "E20",
+          "E21",
+          "E22",
+          "E23",
+          "E24",
+          "E25"
+        ]
+      }
+    },
+    {
+      "id": "E06",
+      "autor": "Hito Steyerl",
+      "obra": "Too Much World: Is the Internet Dead?",
+      "texto": "While Borges wagered that the map might wither away, Baudrillard speculated that on the contrary, reality was disintegrating. In fact, both proliferate and confuse one another: on handheld devices, at checkpoints, and in between edits. Map and territory reach into one another to realize strokes on trackpads as theme parks or apartheid architecture.",
+      "conceitos": [
+        "representation",
+        "material-reality",
+        "remix-mutation"
+      ],
+      "posicoes": [
+        "T2",
+        "CT2"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E17"
+        ],
+        "contraditorio": [
+          "E01",
+          "E03",
+          "E04",
+          "E05",
+          "E23",
+          "E25"
+        ],
+        "deslocar": [
+          "E02",
+          "E09",
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14",
+          "E15",
+          "E18",
+          "E19",
+          "E20",
+          "E24"
+        ]
+      }
+    },
+    {
+      "id": "E07",
+      "autor": "Hito Steyerl",
+      "obra": "Too Much World: Is the Internet Dead?",
+      "texto": "Data, sounds, and images are now routinely transitioning beyond screens into a different state of matter. They surpass the boundaries of data channels and manifest materially. They incarnate as riots or products, as lens flares, high-rises, or pixelated tanks.",
+      "conceitos": [
+        "gain-efficacy",
+        "material-reality",
+        "circulation-flow"
+      ],
+      "posicoes": [
+        "CT2",
+        "CT3"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E08",
+          "E23",
+          "E25"
+        ],
+        "contraditorio": [
+          "E04",
+          "E05",
+          "E17"
+        ],
+        "deslocar": [
+          "E01",
+          "E03",
+          "E09",
+          "E12",
+          "E13",
+          "E14",
+          "E18",
+          "E20",
+          "E21"
+        ]
+      }
+    },
+    {
+      "id": "E08",
+      "autor": "Hito Steyerl",
+      "obra": "Too Much World: Is the Internet Dead?",
+      "texto": "The all-out internet condition is not an interface but an environment. Older media as well as imaged people, imaged structures, and image objects are embedded into networked matter. Networked space is itself a medium, or whatever one might call a medium’s promiscuous, posthumous state today. It is a form of life (and death) that contains, sublates, and archives all previous forms of media.",
+      "conceitos": [
+        "circulation-flow",
+        "material-reality",
+        "gain-efficacy"
+      ],
+      "posicoes": [
+        "CT3",
+        "T4"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E07",
+          "E10",
+          "E22"
+        ],
+        "contraditorio": [
+          "E12",
+          "E16",
+          "E18",
+          "E19"
+        ],
+        "deslocar": [
+          "E01",
+          "E03",
+          "E05",
+          "E09",
+          "E13",
+          "E14",
+          "E17",
+          "E20",
+          "E24"
+        ]
+      }
+    },
+    {
+      "id": "E09",
+      "autor": "Hito Steyerl",
+      "obra": "Too Much World: Is the Internet Dead?",
+      "texto": "So what does it mean if the internet has moved offline? It crossed the screen, multiplied displays, transcended networks and cables to be at once inert and inevitable. One could imagine shutting down all online access or user activity. We might be unplugged, but this doesn’t mean we’re off the hook.",
+      "conceitos": [
+        "machine-agency",
+        "temporal-shift"
+      ],
+      "posicoes": [
+        "CT1",
+        "CT4"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E20",
+          "E21"
+        ],
+        "contraditorio": [
+          "E11",
+          "E22"
+        ],
+        "deslocar": [
+          "E01",
+          "E02",
+          "E03",
+          "E04",
+          "E05",
+          "E06",
+          "E07",
+          "E08",
+          "E12",
+          "E13",
+          "E14",
+          "E15",
+          "E16",
+          "E17",
+          "E18",
+          "E23",
+          "E24",
+          "E25"
+        ]
+      }
+    },
+    {
+      "id": "E10",
+      "autor": "Paul Soulellis",
+      "obra": "Feed Time (2019).",
+      "texto": "As the world wide web expanded, the individual post continued to transition from physical space into a robust online medium, becoming the universal unit of early 2000s blogging and news. And the delivery of posted information in an organized, chronological form—the timeline—went on to become the basis of the feed.",
+      "conceitos": [
+        "temporal-shift",
+        "circulation-flow",
+        "gain-efficacy"
+      ],
+      "posicoes": [
+        "CT3",
+        "T4"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E08",
+          "E11",
+          "E22"
+        ],
+        "contraditorio": [
+          "E05",
+          "E12",
+          "E13",
+          "E14",
+          "E16"
+        ],
+        "deslocar": [
+          "E02",
+          "E04",
+          "E06",
+          "E09",
+          "E15",
+          "E17",
+          "E18",
+          "E19",
+          "E21",
+          "E23",
+          "E24",
+          "E25"
+        ]
+      }
+    },
+    {
+      "id": "E11",
+      "autor": "Paul Soulellis",
+      "obra": "Feed Time (2019).",
+      "texto": "Since the introduction of Facebook’s wall in 2006, the iPhone in 2007, and Tumblr in 2008, endless feeds of conversations, updates, pictures, videos, music, and recommendations have become the primary way to engage with network culture. Feeds are faster now, controlled algorithmically, so the new publishing paradigm is a condition of constant changeability and performance.",
+      "conceitos": [
+        "temporal-shift",
+        "circulation-flow",
+        "machine-agency"
+      ],
+      "posicoes": [
+        "CT1",
+        "CT3",
+        "T4"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E10",
+          "E22"
+        ],
+        "contraditorio": [
+          "E05",
+          "E09",
+          "E12",
+          "E13",
+          "E14",
+          "E18",
+          "E20"
+        ],
+        "deslocar": [
+          "E01",
+          "E02",
+          "E03",
+          "E04",
+          "E06",
+          "E15",
+          "E17",
+          "E19",
+          "E21",
+          "E23",
+          "E24",
+          "E25"
+        ]
+      }
+    },
+    {
+      "id": "E12",
+      "autor": "Paul Soulellis",
+      "obra": "Feed Time (2019).",
+      "texto": "Rather, we swim through endless feeds and streams that serve up enormous accumulations of information in real time. We tend to these feeds, constantly adjusting and caring for them as though we own and control the data. The old publishing paradigm of the individually-authored post (the blog post, the daily post, “keep me posted”) is over.",
+      "conceitos": [
+        "circulation-flow",
+        "human-sight",
+        "degradation-loss"
+      ],
+      "posicoes": [
+        "T1",
+        "T3",
+        "T4",
+        "CT1",
+        "CT4"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E02",
+          "E13",
+          "E14",
+          "E16"
+        ],
+        "contraditorio": [
+          "E08",
+          "E10",
+          "E11",
+          "E15",
+          "E20",
+          "E21",
+          "E24"
+        ],
+        "deslocar": [
+          "E06",
+          "E07",
+          "E09",
+          "E17",
+          "E22",
+          "E23",
+          "E25"
+        ]
+      }
+    },
+    {
+      "id": "E13",
+      "autor": "Hito Steyerl",
+      "obra": "Too Much World: Is the Internet Dead?",
+      "texto": "Circulationism is not about the art of making an image, but of postproducing, launching, and accelerating it. It is about the public relations of images across social networks, about advertisement and alienation, and about being as suavely vacuous as possible.",
+      "conceitos": [
+        "degradation-loss",
+        "circulation-flow",
+        "remix-mutation"
+      ],
+      "posicoes": [
+        "T3",
+        "CT4"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E05",
+          "E12",
+          "E14",
+          "E16",
+          "E18"
+        ],
+        "contraditorio": [
+          "E10",
+          "E11",
+          "E15"
+        ],
+        "deslocar": [
+          "E01",
+          "E02",
+          "E03",
+          "E06",
+          "E07",
+          "E08",
+          "E09",
+          "E17",
+          "E20",
+          "E21",
+          "E22",
+          "E23",
+          "E24",
+          "E25"
+        ]
+      }
+    },
+    {
+      "id": "E14",
+      "autor": "Hito Steyerl",
+      "obra": "In Defense of the Poor Image",
+      "texto": "The poor image is a copy in motion. Its quality is bad, its resolution substandard. As it accelerates, it deteriorates. It is a ghost of an image, a preview, a thumbnail, an errant idea, an itinerant image distributed for free, squeezed through slow digital connections, compressed, reproduced, ripped, remixed, as well as copied and pasted into other channels of distribution.",
+      "conceitos": [
+        "degradation-loss",
+        "circulation-flow",
+        "remix-mutation"
+      ],
+      "posicoes": [
+        "T3"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E04",
+          "E05",
+          "E12",
+          "E13",
+          "E16"
+        ],
+        "contraditorio": [
+          "E10",
+          "E11",
+          "E15"
+        ],
+        "deslocar": [
+          "E01",
+          "E02",
+          "E03",
+          "E06",
+          "E07",
+          "E08",
+          "E09",
+          "E17",
+          "E19",
+          "E20",
+          "E21",
+          "E22",
+          "E23",
+          "E24",
+          "E25"
+        ]
+      }
+    },
+    {
+      "id": "E15",
+      "autor": "Hito Steyerl",
+      "obra": "In Defense of the Poor Image",
+      "texto": "The poor image is a rag or a rip; an AVI or a JPEG, a lumpen proletarian in the class society of appearances, ranked and valued according to its resolution. The poor image has been uploaded, downloaded, shared, reformatted, and reedited. It transforms quality into accessibility, exhibition value into cult value, films into clips, contemplation into distraction.",
+      "conceitos": [
+        "degradation-loss",
+        "gain-efficacy",
+        "remix-mutation"
+      ],
+      "posicoes": [
+        "CT3"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E23",
+          "E24",
+          "E25"
+        ],
+        "contraditorio": [
+          "E05",
+          "E12",
+          "E13",
+          "E14",
+          "E18"
+        ],
+        "deslocar": [
+          "E01",
+          "E02",
+          "E03",
+          "E06",
+          "E09",
+          "E10",
+          "E11",
+          "E17",
+          "E19",
+          "E20",
+          "E21",
+          "E22"
+        ]
+      }
+    },
+    {
+      "id": "E16",
+      "autor": "Hito Steyerl",
+      "obra": "In Defense of the Poor Image",
+      "texto": "Poor images are the contemporary Wretched of the Screen, the debris of audiovisual production, the trash that washes up on the digital economies’ shores. They testify to the violent dislocation, transferrals, and displacement of images—their acceleration and circulation within the vicious cycles of audiovisual capitalism.",
+      "conceitos": [
+        "degradation-loss",
+        "circulation-flow",
+        "material-reality"
+      ],
+      "posicoes": [
+        "T3",
+        "CT4"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E04",
+          "E05",
+          "E12",
+          "E13",
+          "E14",
+          "E19"
+        ],
+        "contraditorio": [
+          "E08",
+          "E10"
+        ],
+        "deslocar": [
+          "E01",
+          "E02",
+          "E03",
+          "E06",
+          "E09",
+          "E11",
+          "E15",
+          "E17",
+          "E18",
+          "E20",
+          "E21",
+          "E22",
+          "E23",
+          "E24",
+          "E25"
+        ]
+      }
+    },
+    {
+      "id": "E17",
+      "autor": "Kate Crawford",
+      "obra": "Eating the Future: The Metabolic Logic of AI Slop",
+      "texto": "Jean Baudrillard once said the simulation comes first and ultimately replaces the real. This barely seems controversial. AI slop is full of revisionist realities, drawing mass attention before the real bombs drop. But in another sense, AI slop isn’t invested in the order of events or even looking like reality. The slop is not the territory: it just smothers it in synthetic goop.",
+      "conceitos": [
+        "representation",
+        "remix-mutation",
+        "degradation-loss"
+      ],
+      "posicoes": [
+        "T2",
+        "CT2"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E06"
+        ],
+        "contraditorio": [
+          "E01",
+          "E03",
+          "E04",
+          "E07",
+          "E23",
+          "E25"
+        ],
+        "deslocar": [
+          "E02",
+          "E05",
+          "E08",
+          "E09",
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14",
+          "E15",
+          "E16",
+          "E19",
+          "E20",
+          "E21",
+          "E22",
+          "E24"
+        ]
+      }
+    },
+    {
+      "id": "E18",
+      "autor": "Kate Crawford",
+      "obra": "Eating the Future: The Metabolic Logic of AI Slop",
+      "texto": "The AI slop aesthetic is more than a technical artifact or cultural curiosity. It’s the consumer-facing product of computational capitalism—created by transforming human culture into a standing reserve of data. Each uncanny image, synthetic influencer, and AI-generated article is part of a much wider transformation.",
+      "conceitos": [
+        "remix-mutation",
+        "degradation-loss",
+        "machine-agency"
+      ],
+      "posicoes": [
+        "T3",
+        "CT4"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E04",
+          "E05",
+          "E13",
+          "E19"
+        ],
+        "contraditorio": [
+          "E08",
+          "E11",
+          "E15",
+          "E22"
+        ],
+        "deslocar": [
+          "E01",
+          "E02",
+          "E03",
+          "E06",
+          "E07",
+          "E09",
+          "E10",
+          "E12",
+          "E17",
+          "E24",
+          "E25"
+        ]
+      }
+    },
+    {
+      "id": "E19",
+      "autor": "Kate Crawford",
+      "obra": "Eating the Future: The Metabolic Logic of AI Slop",
+      "texto": "Slop is the product of a different kind of Krebs cycle. It begins when AI models are trained by devouring billions of images, videos, and texts from the internet, using neural networks with trillions of parameters that learn to identify patterns, relationships, and structures in the data. To digest all this requires staggering amounts of energy.",
+      "conceitos": [
+        "degradation-loss",
+        "material-reality",
+        "machine-agency"
+      ],
+      "posicoes": [
+        "T3",
+        "CT4"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E04",
+          "E16",
+          "E18"
+        ],
+        "contraditorio": [
+          "E08",
+          "E21"
+        ],
+        "deslocar": [
+          "E01",
+          "E03",
+          "E05",
+          "E06",
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14",
+          "E15",
+          "E17",
+          "E22",
+          "E23",
+          "E24",
+          "E25"
+        ]
+      }
+    },
+    {
+      "id": "E20",
+      "autor": "Trevor Paglen",
+      "obra": "How to See Like a Machine: Images After AI, capítulo 1, «Invisible Images», p. 232.",
+      "texto": "The overwhelming majority of images are now made by machines for other machines, with humans rarely in the loop. The advent of machine-to-machine seeing, though happening right before our eyes, has by and large gone unnoticed—and where this tectonic shift has been identified, it has been poorly understood.",
+      "conceitos": [
+        "machine-agency",
+        "human-sight",
+        "temporal-shift"
+      ],
+      "posicoes": [
+        "CT1",
+        "CT4"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E09",
+          "E21"
+        ],
+        "contraditorio": [
+          "E01",
+          "E03",
+          "E11",
+          "E12",
+          "E22",
+          "E23",
+          "E24",
+          "E25"
+        ],
+        "deslocar": [
+          "E02",
+          "E04",
+          "E05",
+          "E06",
+          "E07",
+          "E08",
+          "E13",
+          "E14",
+          "E15",
+          "E16",
+          "E17",
+          "E18",
+          "E19"
+        ]
+      }
+    },
+    {
+      "id": "E21",
+      "autor": "Trevor Paglen",
+      "obra": "How to See Like a Machine: Images After AI, capítulo 1, «Invisible Images», p. 232.",
+      "texto": "What’s truly revolutionary about the advent of digital images is the fact that they are fundamentally machine-readable: They can only be seen by humans in special circumstances and for short periods of time. A photograph shot with a phone creates a machine-readable file that does not reflect light in such a way as to be perceptible to a human eye.",
+      "conceitos": [
+        "machine-agency",
+        "human-sight",
+        "material-reality"
+      ],
+      "posicoes": [
+        "CT1",
+        "CT4"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E09",
+          "E20"
+        ],
+        "contraditorio": [
+          "E02",
+          "E12",
+          "E19",
+          "E24"
+        ],
+        "deslocar": [
+          "E04",
+          "E05",
+          "E07",
+          "E10",
+          "E11",
+          "E13",
+          "E14",
+          "E15",
+          "E16",
+          "E17",
+          "E18",
+          "E22",
+          "E23",
+          "E25"
+        ]
+      }
+    },
+    {
+      "id": "E22",
+      "autor": "Trevor Paglen",
+      "obra": "How to See Like a Machine: Images After AI, capítulo 1, «Invisible Images», p. 233.",
+      "texto": "In aggregate, AI systems have appropriated human visual culture and transformed it into a massive, flexible training set. The more images Facebook’s and Google’s AI systems ingest, the more accurate they become, and the more influence they have on everyday life. The trillions of images we’ve been trained to treat as human-to-human culture are the foundation for increasingly autonomous ways of seeing.",
+      "conceitos": [
+        "machine-agency",
+        "gain-efficacy",
+        "temporal-shift"
+      ],
+      "posicoes": [
+        "CT3",
+        "T4"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E08",
+          "E10",
+          "E11"
+        ],
+        "contraditorio": [
+          "E09",
+          "E18",
+          "E20"
+        ],
+        "deslocar": [
+          "E02",
+          "E04",
+          "E05",
+          "E06",
+          "E12",
+          "E13",
+          "E14",
+          "E15",
+          "E16",
+          "E17",
+          "E19",
+          "E21"
+        ]
+      }
+    },
+    {
+      "id": "E23",
+      "autor": "Trevor Paglen",
+      "obra": "How to See Like a Machine: Images After AI, capítulo 1, «Invisible Images», p. 234.",
+      "texto": "If we take a peek into the internal workings of machine vision systems, we find a menagerie of abstractions that seem completely alien to human perception. The machine-machine landscape is not one of representations so much as activations and operations. It’s constituted by active, performative relations much more than classically representational ones.",
+      "conceitos": [
+        "machine-agency",
+        "gain-efficacy",
+        "representation"
+      ],
+      "posicoes": [
+        "CT1",
+        "CT2",
+        "CT3"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E07",
+          "E15",
+          "E24",
+          "E25"
+        ],
+        "contraditorio": [
+          "E06",
+          "E17",
+          "E20"
+        ],
+        "deslocar": [
+          "E02",
+          "E04",
+          "E05",
+          "E09",
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14",
+          "E16",
+          "E19",
+          "E21"
+        ]
+      }
+    },
+    {
+      "id": "E24",
+      "autor": "Trevor Paglen",
+      "obra": "How to See Like a Machine: Images After AI, capítulo 4, «Neural Activations», p. 257.",
+      "texto": "So let’s take a step back and return to one of our original questions: How can AI systems create images? The answer is that generative AI isn’t producing images per se. Instead, it’s producing visual triggers. Those triggers are designed to activate specific neural patterns in our brains. Our brains then quasi-hallucinate the visual perception of an image.",
+      "conceitos": [
+        "machine-agency",
+        "gain-efficacy",
+        "human-sight"
+      ],
+      "posicoes": [
+        "CT1",
+        "CT3"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E15",
+          "E23",
+          "E25"
+        ],
+        "contraditorio": [
+          "E02",
+          "E12",
+          "E20",
+          "E21"
+        ],
+        "deslocar": [
+          "E01",
+          "E03",
+          "E04",
+          "E05",
+          "E06",
+          "E08",
+          "E09",
+          "E10",
+          "E11",
+          "E13",
+          "E14",
+          "E16",
+          "E17",
+          "E18",
+          "E19"
+        ]
+      }
+    },
+    {
+      "id": "E25",
+      "autor": "Trevor Paglen",
+      "obra": "How to See Like a Machine: Images After AI, conclusão, p. 296.",
+      "texto": "The image’s meaning is an aesthetic wrapper for its activation function. An AI-generated “photograph” of a hurricane victim does not primarily mean “suffering” or “government failure”; rather, it activates outrage, donations, political mobilization, or tribal confirmation. Understanding visual culture in the age of AI requires moving beyond human-centric semiotic frameworks.",
+      "conceitos": [
+        "machine-agency",
+        "gain-efficacy",
+        "representation"
+      ],
+      "posicoes": [
+        "CT1",
+        "CT2",
+        "CT3"
+      ],
+      "relacoes": {
+        "complementar": [
+          "E07",
+          "E15",
+          "E23",
+          "E24"
+        ],
+        "contraditorio": [
+          "E06",
+          "E17",
+          "E20"
+        ],
+        "deslocar": [
+          "E02",
+          "E04",
+          "E05",
+          "E09",
+          "E10",
+          "E11",
+          "E12",
+          "E13",
+          "E14",
+          "E16",
+          "E18",
+          "E19",
+          "E21"
+        ]
+      }
+    }
+  ]
+}
