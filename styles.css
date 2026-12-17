@@ -68,14 +68,14 @@ input[type="range"]::-moz-range-thumb {
 .dual-range input[type="range"]::-moz-range-track {
   background: transparent;
 }
-/* Alças: retângulos finos na vertical, pretos */
+/* Alças: retângulos finos na vertical, cinzentos (discretos) */
 .dual-range input[type="range"]::-webkit-slider-thumb {
   pointer-events: auto;
   width: 6px;
-  height: 22px;
-  margin-top: 1px; /* (24px de altura - 22px da alça) / 2 */
+  height: 16px;
+  margin-top: 4px; /* (24px de altura - 16px da alça) / 2 */
   border-radius: 1px;
-  background: #1c1917;
+  background: #a8a29e;
   border: none;
   box-shadow: none;
   cursor: ew-resize;
@@ -83,35 +83,100 @@ input[type="range"]::-moz-range-thumb {
 .dual-range input[type="range"]::-moz-range-thumb {
   pointer-events: auto;
   width: 6px;
-  height: 22px;
+  height: 16px;
   border-radius: 1px;
-  background: #1c1917;
+  background: #a8a29e;
   border: none;
   box-shadow: none;
   cursor: ew-resize;
 }
 .dual-range input[type="range"]::-webkit-slider-thumb:hover {
   transform: none;
-  background: #44403c;
+  background: #57534e;
 }
 .dual-range input[type="range"]::-moz-range-thumb:hover {
-  background: #44403c;
+  background: #57534e;
 }
 
-/* Pontos fora do intervalo escolhido ficam esbatidos */
-#proximity-dots button.dot-out-of-range {
-  opacity: 0.2 !important;
-  /* sem animação de hover nem cursor de clique fora do intervalo */
-  --tw-scale-x: 1 !important;
-  --tw-scale-y: 1 !important;
-  cursor: default !important;
+/* Riscas de proximidade por baixo do slider (passadeira): finas, verticais, não clicáveis */
+.proximity-stripe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: #FF001C;
+  pointer-events: none;
+  transition: left 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease;
 }
 
-/* Citação já vista dentro do intervalo, com repetições desligadas: visível mas não clicável */
-#proximity-dots button.dot-locked {
-  --tw-scale-x: 1 !important;
-  --tw-scale-y: 1 !important;
-  cursor: default !important;
+/* Opções avançadas (recolhíveis): sem o triângulo nativo; a seta roda ao abrir */
+.advanced-options > summary {
+  list-style: none;
+}
+.advanced-options > summary::-webkit-details-marker {
+  display: none;
+}
+.advanced-options .advanced-chevron {
+  transition: transform 0.2s ease;
+}
+.advanced-options[open] .advanced-chevron {
+  transform: rotate(90deg);
+}
+/* O lembrete "Auto-Feed on" só aparece com as opções fechadas */
+.advanced-options[open] #advanced-autofeed-note {
+  display: none;
+}
+
+/* Ícone (i) ao lado dos rótulos do painel e a respetiva explicação */
+.info-tip-btn {
+  display: inline-flex;
+  color: #a8a29e;
+  cursor: help;
+  transition: color 0.15s ease;
+}
+.info-tip-btn:hover,
+.info-tip-btn:focus-visible {
+  color: #44403c;
+}
+/* (i) dentro de um botão (Auto-Feed): segue a cor do botão */
+.info-tip-icon {
+  display: inline-flex;
+  opacity: 0.6;
+  cursor: help;
+  transition: opacity 0.15s ease;
+}
+.info-tip-icon:hover {
+  opacity: 1;
+}
+.info-tip {
+  position: absolute;
+  left: 0;
+  z-index: 20;
+  width: max-content;
+  max-width: min(16rem, calc(100vw - 2.5rem));
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #e7e5e4;
+  border-radius: 0.25rem;
+  background: #fafaf9;
+  color: #57534e;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease, visibility 0.15s ease;
+}
+/* Só o próprio (i) abre a explicação (passar o rato, focar ou tocar) —
+   assim passar por cima do botão Auto-Feed para o clicar não a mostra */
+.info-tip-btn:hover ~ .info-tip,
+.info-tip-btn:focus ~ .info-tip,
+.info-tip-wrap:has(.info-tip-icon:hover) > .info-tip,
+.info-tip.is-open {
+  opacity: 1;
+  visibility: visible;
 }
 
 /* Imagens do texto "About": enquanto o PNG não existir, mostra um espaço reservado */

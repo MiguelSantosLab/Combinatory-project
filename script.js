@@ -291,11 +291,9 @@ const rangeFillEl = document.getElementById("proximity-fill");
 const rangeDragEl = document.getElementById("proximity-drag");
 const readoutEl = document.getElementById("proximity-readout");
 const dimensionTogglesEl = document.getElementById("dimension-toggles");
-const dimHintEl = document.getElementById("dim-hint");
 const autoFeedBtn = document.getElementById("btn-autofeed");
 const nextBtn = document.getElementById("btn-next");
 const repeatsBtn = document.getElementById("btn-repeats");
-const proximityDotsEl = document.getElementById("proximity-dots");
 
 function pickRandom(items) {
   return items[Math.floor(Math.random() * items.length)];
@@ -525,7 +523,7 @@ function appendCitationToRunningText(citation, onComplete = null) {
 }
 
 /**
- * Rolagem automática do texto: cada nova citação (Continue ou Auto-Feed) leva a vista
+ * Rolagem automática do texto: cada nova citação (Combine ou Auto-Feed) leva a vista
  * até ao fim e segue a escrita token a token. Se o leitor rolar para cima durante
  * a escrita, deixa de seguir até à próxima citação.
  */
@@ -562,45 +560,6 @@ window.addEventListener("wheel", (e) => { if (e.deltaY < 0) stopFollowingText();
 window.addEventListener("touchmove", stopFollowingText, { passive: true });
 
 /**
- * Desenha um ponto por citação na régua do slider, na posição de proximidade
- * (0%..100%) que essa citação tem em relação à última citação mostrada,
- * considerando apenas as dimensões ativas. Pontos sobrepostos empilham-se em linhas.
- * Os pontos são reutilizados entre renderizações, para que deslizem (animação CSS)
- * até à nova posição quando surge uma citação ou se altera uma dimensão.
- */
-const DOT_ROW_HEIGHT_MAX = 13; // px entre linhas de pontos (máximo)
-const DOT_ROW_HEIGHT_MIN = 5; // px (mínimo, em ecrãs muito baixos os pontos sobrepõem-se um pouco)
-const DOT_SIZE_PX = 10;
-const DOT_MIN_GAP = 2.5; // % mínima entre pontos na mesma linha (modo "stacked")
-// Disposição dos pontos:
-//   "own-row" — cada citação tem a sua linha fixa (ordem E01..E25); os pontos só deslizam na horizontal
-//   "stacked" — linhas partilhadas; só se empilham quando se sobrepõem
-const DOT_LAYOUT = "own-row";
-const DOT_TRANSITION =
-  "left 700ms cubic-bezier(0.22, 1, 0.36, 1), top 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms ease, transform 150ms ease, background-color 300ms ease";
-const dotElements = new Map(); // id da citação -> elemento do ponto
-
-function getDotElement(citation) {
-  let dot = dotElements.get(citation.id);
-  if (dot) return dot;
-
-  dot = document.createElement("button");
-  dot.type = "button";
-  dot.style.transition = DOT_TRANSITION;
-  dot.style.opacity = "0";
-  // Clicar num ponto dentro do intervalo mostra essa citação no texto;
-  // pontos fora do intervalo não reagem ao clique
-  dot.addEventListener("click", () => {
-    if (dot.disabled || dot.classList.contains("dot-out-of-range") || dot.classList.contains("dot-locked")) return;
-    cancelSliderAnimation();
-    showCitation(citation);
-  });
-  proximityDotsEl.appendChild(dot);
-  dotElements.set(citation.id, dot);
-  return dot;
-}
-
-/**
  * Intervalo de proximidade atual [low, high] escolhido nas duas alças.
  */
 function getProximityRange() {
@@ -610,7 +569,7 @@ function getProximityRange() {
 }
 
 /**
- * Atualiza o texto do intervalo, a barra preenchida entre as alças e os pontos.
+ * Atualiza o texto do intervalo e a barra preenchida entre as alças.
  */
 function updateSliderReadout() {
   const { low, high } = getProximityRange();
@@ -621,167 +580,106 @@ function updateSliderReadout() {
   rangeFillEl.style.width = `${high - low}%`;
   rangeDragEl.style.left = `${low}%`;
   rangeDragEl.style.width = `${high - low}%`;
-  updateDotRangeState();
+  updateStripeRangeState();
   updateUIState();
 }
 
 /**
- * Esbate os pontos cujas citações ficam fora do intervalo escolhido.
+ * Riscas por baixo do slider (como uma passadeira): uma risca vertical fina por citação,
+ * todas na mesma linha, na posição de proximidade (0%..100%) em relação à última citação
+ * mostrada, considerando só as dimensões ativas. Não são clicáveis.
+ *  - dentro do intervalo: cor plena
+ *  - fora do intervalo: esbatida
+ *  - já vista: escondida, a não ser que "Allow repeats" esteja ligado
+ * As riscas são reutilizadas para deslizarem até à nova posição (transição CSS).
  */
+const proximityStripesEl = document.getElementById("proximity-stripes");
+const stripeElements = new Map(); // id da citação -> elemento da risca
+
+function getStripeElement(citation) {
+  let stripe = stripeElements.get(citation.id);
+  if (stripe) return stripe;
+  stripe = document.createElement("span");
+  stripe.className = "proximity-stripe";
+  stripe.style.opacity = "0";
+  proximityStripesEl.appendChild(stripe);
+  stripeElements.set(citation.id, stripe);
+  return stripe;
+}
+
+function renderProximityStripes() {
+  if (!proximityStripesEl || !currentCitation) return;
+
+  CITACOES.forEach((citation) => {
+    const stripe = getStripeElement(citation);
+    if (citation.id === currentCitation.id) {
+      // A citação atual não tem risca: desvanece no sítio onde estava
+      stripe.dataset.current = "true";
+      return;
+    }
+    const proximity = computeProximityPercentage(currentCitation.embedding, citation.embedding, activeDimensions);
+    stripe.dataset.current = "false";
+    stripe.dataset.proximity = String(proximity);
+    stripe.dataset.visited = String(visitedIds.has(citation.id));
+    stripe.style.left = `${proximity}%`;
+  });
+
+  updateStripeRangeState();
+}
+
+function updateStripeRangeState() {
+  const { low, high } = getProximityRange();
+  stripeElements.forEach((stripe) => {
+    if (stripe.dataset.current === "true") {
+      stripe.style.opacity = "0";
+      return;
+    }
+    const value = Number(stripe.dataset.proximity);
+    const inRange = value >= low - 1e-6 && value <= high + 1e-6;
+    const visited = stripe.dataset.visited === "true";
+    // Citações já vistas só aparecem com "Allow repeats" ligado
+    if (visited && !allowRepeats) {
+      stripe.style.opacity = "0";
+      return;
+    }
+    stripe.style.opacity = inRange ? "1" : "0.15";
+  });
+}
+
 const THUMB_HALF_PX = 3; // meia largura da alça (6px)
 
-function updateDotRangeState() {
-  if (!proximityDotsEl) return;
-  const { low, high } = getProximityRange();
-
-  dotElements.forEach((dot) => {
-    const value = Number(dot.dataset.proximity);
-    const usable = !dot.disabled && !Number.isNaN(value);
-    const outOfRange = usable && (value < low || value > high);
-    // Dentro do intervalo, uma citação já vista só é clicável com "Allow repeats" ativo
-    const locked = usable && !outOfRange && dot.dataset.visited === "true" && !allowRepeats;
-    dot.classList.toggle("dot-out-of-range", outOfRange);
-    dot.classList.toggle("dot-locked", locked);
-  });
-}
-
-
 /**
- * Altura de cada linha de pontos: o máximo que cabe na área livre do painel esquerdo,
- * entre DOT_ROW_HEIGHT_MIN e DOT_ROW_HEIGHT_MAX.
+ * Estilo partilhado dos botões de alternância (dimensões, Auto-Feed, Allow repeats):
+ * ligado = cinzento, desligado = cinzento claro. O estado fica também em aria-pressed.
  */
-const proximityDotsAreaEl = document.getElementById("proximity-dots-area");
+const TOGGLE_BASE = "font-mono rounded text-left transition-colors cursor-pointer";
+const TOGGLE_SIZE = "px-3 py-1.5 text-xs"; // Auto-Feed / Allow repeats
+const TOGGLE_SIZE_SMALL = "px-2 py-1 text-[11px] leading-tight"; // botões das dimensões
+const TOGGLE_ON = "bg-stone-200 text-stone-700 hover:bg-stone-300";
+const TOGGLE_OFF = "bg-stone-100 text-stone-400 hover:text-stone-600";
 
-function getDotRowHeight(rowCount) {
-  const available = proximityDotsAreaEl ? proximityDotsAreaEl.clientHeight : 0;
-  if (!available || rowCount <= 1) return DOT_ROW_HEIGHT_MAX;
-  const fit = (available - DOT_SIZE_PX) / (rowCount - 1);
-  return Math.max(DOT_ROW_HEIGHT_MIN, Math.min(DOT_ROW_HEIGHT_MAX, fit));
+function applyToggleStyle(btn, isOn, small = false) {
+  btn.setAttribute("aria-pressed", String(isOn));
+  btn.className = `${TOGGLE_BASE} ${small ? TOGGLE_SIZE_SMALL : TOGGLE_SIZE} ${isOn ? TOGGLE_ON : TOGGLE_OFF}`;
 }
 
-// Recalcula as linhas quando a janela (e portanto a área livre) muda de tamanho
-if (proximityDotsAreaEl && "ResizeObserver" in window) {
-  new ResizeObserver(() => renderProximityDots()).observe(proximityDotsAreaEl);
-}
-
-function renderProximityDots() {
-  if (!proximityDotsEl || !currentCitation) return;
-
-  const entries = CITACOES
-    .filter((c) => c.id !== currentCitation.id)
-    .map((c) => ({
-      citation: c,
-      proximity: computeProximityPercentage(currentCitation.embedding, c.embedding, activeDimensions)
-    }))
-    .sort((a, b) => a.proximity - b.proximity);
-
-  // 1.º passo: atribui uma linha a cada ponto
-  const rowEnds = [];
-  const rowOf = new Map();
-  entries.forEach(({ citation, proximity }) => {
-    let row;
-    if (DOT_LAYOUT === "own-row") {
-      row = CITACOES.indexOf(citation);
-    } else {
-      row = rowEnds.findIndex((end) => proximity - end >= DOT_MIN_GAP);
-      if (row === -1) {
-        row = rowEnds.length;
-        rowEnds.push(proximity);
-      } else {
-        rowEnds[row] = proximity;
-      }
-    }
-    rowOf.set(citation.id, row);
-  });
-
-  // 2.º passo: altura de linha ajustada ao espaço disponível (sem barra de rolagem no painel)
-  const rowCount = DOT_LAYOUT === "own-row" ? CITACOES.length : Math.max(1, rowEnds.length);
-  const rowHeight = getDotRowHeight(rowCount);
-
-  // 3.º passo: posiciona e estiliza cada ponto
-  entries.forEach(({ citation, proximity }) => {
-    const row = rowOf.get(citation.id);
-    const visited = visitedIds.has(citation.id);
-    const isNew = !dotElements.has(citation.id);
-    const dot = getDotElement(citation);
-
-    dot.className = visited
-      ? "absolute w-2.5 h-2.5 -translate-x-1/2 rounded-full border border-[#FF001C] bg-transparent hover:scale-150 cursor-pointer"
-      : "absolute w-2.5 h-2.5 -translate-x-1/2 rounded-full border border-[#FF001C] bg-[#FF001C] hover:scale-150 cursor-pointer";
-    dot.dataset.proximity = String(proximity);
-    dot.dataset.visited = String(visited);
-    dot.style.pointerEvents = "";
-    dot.disabled = false;
-
-    const label = `${citation.id} · ${citation.autor} — ${Math.round(proximity)}%${visited ? " (visited)" : ""}`;
-    dot.title = label;
-    dot.setAttribute("aria-label", label);
-
-    const applyPosition = () => {
-      dot.style.left = `${proximity}%`;
-      dot.style.top = `${row * rowHeight}px`;
-      dot.style.opacity = visited ? "0.6" : "1";
-    };
-
-    if (isNew) {
-      // Primeiro aparecimento: coloca no sítio sem deslizar e faz apenas fade-in
-      dot.style.left = `${proximity}%`;
-      dot.style.top = `${row * rowHeight}px`;
-      requestAnimationFrame(() => requestAnimationFrame(applyPosition));
-    } else {
-      applyPosition();
-    }
-  });
-
-  // A citação atual não tem ponto: o seu ponto desvanece no lugar onde estava
-  const currentDot = dotElements.get(currentCitation.id);
-  if (currentDot) {
-    currentDot.style.opacity = "0";
-    currentDot.style.pointerEvents = "none";
-    currentDot.disabled = true;
-    currentDot.removeAttribute("title");
-  }
-
-  updateDotRangeState();
-  updateUIState(); // a lista de candidatas no intervalo pode ter mudado
-
-  proximityDotsEl.style.transition = "height 700ms cubic-bezier(0.22, 1, 0.36, 1)";
-  proximityDotsEl.style.height = `${(rowCount - 1) * rowHeight + DOT_SIZE_PX}px`;
-}
 
 /**
  * Renderiza os botões de toggle para as 6 dimensões.
  */
 function renderDimensionToggles() {
-  const enabledCount = activeDimensions.filter(Boolean).length;
-  dimHintEl.textContent = `${enabledCount} / ${DIMENSIONS.length} enabled`;
-
   dimensionTogglesEl.innerHTML = "";
   DIMENSIONS.forEach((dim) => {
     const isActive = activeDimensions[dim.index];
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.setAttribute("aria-pressed", String(isActive));
-    btn.className = isActive
-      ? "flex items-center justify-between px-3 py-2 text-xs font-mono rounded border border-stone-800 bg-stone-900 text-stone-50 transition-colors cursor-pointer text-left"
-      : "flex items-center justify-between px-3 py-2 text-xs font-mono rounded border border-stone-200 bg-stone-100/70 text-stone-400 hover:border-stone-300 hover:text-stone-600 transition-colors cursor-pointer text-left";
-
-    btn.innerHTML = `
-      <span>${dim.label}</span>
-      <span class="text-[10px] uppercase tracking-wider ml-2">${isActive ? "On" : "Off"}</span>
-    `;
+    applyToggleStyle(btn, isActive, true);
+    btn.textContent = dim.label;
 
     btn.addEventListener("click", () => {
       const currentlyActive = activeDimensions.filter(Boolean).length;
-      if (isActive && currentlyActive <= 1) {
-        dimHintEl.textContent = "At least 1 dimension required";
-        dimHintEl.classList.add("text-stone-800");
-        setTimeout(() => {
-          dimHintEl.classList.remove("text-stone-800");
-          renderDimensionToggles();
-        }, 1200);
-        return;
-      }
+      // A última dimensão ativa não pode ser desligada (o clique é simplesmente ignorado)
+      if (isActive && currentlyActive <= 1) return;
       activeDimensions[dim.index] = !isActive;
       renderDimensionToggles();
     });
@@ -789,18 +687,19 @@ function renderDimensionToggles() {
     dimensionTogglesEl.appendChild(btn);
   });
 
-  renderProximityDots();
+  renderProximityStripes(); // as proximidades mudam com as dimensões ativas
+  updateUIState(); // a lista de candidatas no intervalo pode ter mudado
 }
 
 /**
- * Atualiza o estado do botão Continue: só fica ativo se houver citações elegíveis no intervalo.
+ * Atualiza o estado do botão Combine: só fica ativo se houver citações elegíveis no intervalo
+ * e o Auto-Feed estiver desligado (com o Auto-Feed ligado fica sempre inativo).
  */
 function updateUIState() {
   const { low, high } = getProximityRange();
   const hasCandidates = getEligibleCitations(low, high).length > 0;
-  nextBtn.disabled = isStreaming || !hasCandidates;
-  nextBtn.title = hasCandidates ? "" : "No citations in the selected range";
-  nextBtn.textContent = "Continue";
+  nextBtn.disabled = isAutoFeed || isStreaming || !hasCandidates;
+  nextBtn.title = isAutoFeed ? "" : hasCandidates ? "" : "No citations in the selected range";
 }
 
 /**
@@ -823,7 +722,7 @@ function getEligibleCitations(low, high) {
 
 /**
  * Seleciona ao acaso uma citação elegível no intervalo escolhido e mostra-a.
- * Se não houver nenhuma, não faz nada (o botão Continue fica desativado nesse caso).
+ * Se não houver nenhuma, não faz nada (o botão Combine fica desativado nesse caso).
  */
 function handleNextStep() {
   if (!currentCitation) return;
@@ -844,8 +743,8 @@ function handleNextStep() {
 }
 
 /**
- * Torna uma citação a atual: marca-a como vista, reposiciona os pontos e escreve-a no texto.
- * Usado tanto pelo Continue/Auto-Feed como pelo clique direto num ponto.
+ * Torna uma citação a atual: marca-a como vista e escreve-a no texto.
+ * Usado pelo Combine e pelo Auto-Feed.
  */
 function showCitation(citation) {
   if (isStreaming && typeof finishCurrentStream === "function") {
@@ -853,7 +752,7 @@ function showCitation(citation) {
   }
   currentCitation = citation;
   visitedIds.add(citation.id);
-  renderProximityDots();
+  renderProximityStripes();
 
   appendCitationToRunningText(citation, updateUIState);
 }
@@ -863,11 +762,10 @@ function showCitation(citation) {
  */
 function toggleAutoFeed() {
   isAutoFeed = !isAutoFeed;
-  autoFeedBtn.setAttribute("aria-pressed", String(isAutoFeed));
-  autoFeedBtn.textContent = isAutoFeed ? "Auto-Feed: On" : "Auto-Feed: Off";
-  autoFeedBtn.className = isAutoFeed
-    ? "px-4 py-2.5 text-sm font-mono rounded border border-stone-800 bg-stone-200 text-stone-900 font-semibold transition-colors cursor-pointer"
-    : "px-4 py-2.5 text-sm font-mono rounded border border-stone-300 bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors cursor-pointer";
+  applyToggleStyle(autoFeedBtn, isAutoFeed);
+  // Lembrete junto a "Advanced options" (visível só com as opções fechadas)
+  document.getElementById("advanced-autofeed-note").classList.toggle("hidden", !isAutoFeed);
+  updateUIState(); // o Combine fica inativo enquanto o Auto-Feed estiver ligado
 
   if (isAutoFeed) {
     if (!isStreaming) {
@@ -901,7 +799,8 @@ function initExperience() {
   const initialCitation = pickRandom(CITACOES);
   currentCitation = initialCitation;
   visitedIds.add(initialCitation.id);
-  renderProximityDots();
+  renderProximityStripes();
+  updateUIState();
 
   appendCitationToRunningText(initialCitation, updateUIState);
 }
@@ -967,7 +866,21 @@ rangeDragEl.addEventListener("pointercancel", endRangeDrag);
 
 updateSliderReadout();
 
-autoFeedBtn.addEventListener("click", toggleAutoFeed);
+// Clicar no (i) dentro do botão Auto-Feed abre/fecha a explicação em vez de ligar o Auto-Feed
+// (em ecrãs táteis não há hover); qualquer outro toque/clique fecha-a
+const autoFeedTipEl = document.getElementById("tip-autofeed");
+
+autoFeedBtn.addEventListener("click", (e) => {
+  if (e.target.closest(".info-tip-icon")) {
+    autoFeedTipEl.classList.toggle("is-open");
+    return;
+  }
+  toggleAutoFeed();
+});
+
+document.addEventListener("pointerdown", (e) => {
+  if (!e.target.closest(".info-tip-icon")) autoFeedTipEl.classList.remove("is-open");
+});
 
 /**
  * Alterna "Allow repeats": quando ativo, citações já vistas podem voltar a surgir
@@ -975,16 +888,16 @@ autoFeedBtn.addEventListener("click", toggleAutoFeed);
  */
 function toggleAllowRepeats() {
   allowRepeats = !allowRepeats;
-  repeatsBtn.setAttribute("aria-pressed", String(allowRepeats));
-  repeatsBtn.textContent = allowRepeats ? "Allow repeats: On" : "Allow repeats: Off";
-  repeatsBtn.className = allowRepeats
-    ? "px-4 py-2.5 text-sm font-mono rounded border border-stone-800 bg-stone-200 text-stone-900 font-semibold transition-colors cursor-pointer"
-    : "px-4 py-2.5 text-sm font-mono rounded border border-stone-300 bg-stone-100 text-stone-700 hover:bg-stone-200 transition-colors cursor-pointer";
-  updateDotRangeState();
+  applyToggleStyle(repeatsBtn, allowRepeats);
+  updateStripeRangeState(); // mostra/esconde as riscas das citações já vistas
   updateUIState();
 }
 
 repeatsBtn.addEventListener("click", toggleAllowRepeats);
+
+// Estilo inicial (desligado) dos botões Auto-Feed e Allow repeats
+applyToggleStyle(autoFeedBtn, isAutoFeed);
+applyToggleStyle(repeatsBtn, allowRepeats);
 
 // Botão (i): abre o ecrã de informação (ecrã inteiro, dividido em duas metades);
 // fecha com o botão ×, com Escape
@@ -1053,3 +966,21 @@ runningTextEl.addEventListener("click", () => {
 });
 
 window.addEventListener("DOMContentLoaded", initExperience);
+
+/**
+ * Nome do separador em marquee: o título roda uma letra de cada vez.
+ * Em separadores em segundo plano o browser abranda os temporizadores (~1 passo por segundo).
+ * Quem pede menos movimento no sistema vê o título parado.
+ */
+// Espaços inquebráveis: o browser apaga espaços normais no início/fim do título, o que faria o texto saltar
+// Sem separador: ao dar a volta, o fim liga ao início ("…Images Without Words Without Images…")
+const TITLE_MARQUEE_TEXT = "Words Without Images Without ".replace(/ /g, " ");
+const TITLE_MARQUEE_STEP_MS = 250;
+
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  let titleOffset = 0;
+  setInterval(() => {
+    titleOffset = (titleOffset + 1) % TITLE_MARQUEE_TEXT.length;
+    document.title = TITLE_MARQUEE_TEXT.slice(titleOffset) + TITLE_MARQUEE_TEXT.slice(0, titleOffset);
+  }, TITLE_MARQUEE_STEP_MS);
+}
